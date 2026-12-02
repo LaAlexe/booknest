@@ -9,7 +9,6 @@ import { DatabaseModule } from './database/database.module';
 import { GenresModule } from './genres/genres.module';
 import { HealthController } from './health/health.controller';
 import { ReservationsModule } from './reservations/reservations.module';
-import { S3Module } from './s3/s3.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -25,8 +24,7 @@ import { S3Module } from './s3/s3.module';
         NODE_ENV: Joi.string()
           .valid('development', 'test', 'production')
           .default('development'),
-        AWS_REGION: Joi.string().required(),
-        S3_BUCKET_NAME: Joi.string().required(),
+        BOOK_COVERS_DIR: Joi.string().default('.booknest/covers'),
       }),
     }),
     DatabaseModule,
@@ -36,7 +34,6 @@ import { S3Module } from './s3/s3.module';
     AdminAuthModule,
     AdminBooksModule,
     AdminReservationsModule,
-    S3Module,
   ],
   controllers: [HealthController],
 })

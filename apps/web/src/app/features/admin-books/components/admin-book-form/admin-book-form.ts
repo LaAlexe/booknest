@@ -98,6 +98,7 @@ export class AdminBookForm {
     const ukrainianTranslation = this.normalizeTranslation(
       formValue.translations.uk,
     );
+    const coverUrl = formValue.coverUrl.trim();
     this.saveBook.emit({
       translations: {
         en: this.normalizeTranslation(formValue.translations.en),
@@ -105,7 +106,9 @@ export class AdminBookForm {
           ? { uk: ukrainianTranslation }
           : {}),
       },
-      coverUrl: formValue.coverUrl.trim() || null,
+      ...(coverUrl || !this.hasStoredCover(this.book())
+        ? { coverUrl: coverUrl || null }
+        : {}),
       genreId: formValue.genreId,
     });
   }
@@ -139,9 +142,13 @@ export class AdminBookForm {
           description: book.translations.uk?.description ?? '',
         },
       },
-      coverUrl: book.coverUrl ?? '',
+      coverUrl: this.hasStoredCover(book) ? '' : (book.coverUrl ?? ''),
       genreId: book.genreId,
     });
+  }
+
+  private hasStoredCover(book: AdminBook | null): boolean {
+    return book?.coverUrl?.startsWith('/api/v1/covers/') ?? false;
   }
 
   private populateFormFromExternalBook(

@@ -29,7 +29,7 @@ export interface AdminBookInput {
     en: AdminBookTranslation;
     uk?: AdminBookTranslation;
   };
-  coverUrl: string | null;
+  coverUrl?: string | null;
   genreId: string;
 }
 

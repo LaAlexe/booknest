@@ -3,7 +3,10 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { provideTranslationTesting } from '../../../../shared/testing/translation-testing.providers';
 import { AdminBookForm } from './admin-book-form';
-import { ExternalBookSearchResult } from '../../models/admin-book.models';
+import {
+  AdminBook,
+  ExternalBookSearchResult,
+} from '../../models/admin-book.models';
 
 const externalBook: ExternalBookSearchResult = {
   externalId: 'google-book-1',
@@ -140,6 +143,47 @@ describe('AdminBookForm', () => {
     );
     expect(getInputValue('#book-genre')).toBe('genre-1');
     expect(saveSpy).not.toHaveBeenCalled();
+  });
+
+  it('preserves a stored cover when saving other book details', () => {
+    const saveSpy = vi.fn();
+    bookFormFixture.componentInstance.saveBook.subscribe(saveSpy);
+    const book: AdminBook = {
+      id: 'book-1',
+      title: 'The Hobbit',
+      author: 'J. R. R. Tolkien',
+      description: null,
+      coverUrl: '/api/v1/covers/books/book-1/cover.png',
+      status: 'AVAILABLE',
+      genreId: 'genre-1',
+      genre: { id: 'genre-1', name: 'Fantasy', slug: 'fantasy' },
+      translations: {
+        en: {
+          title: 'The Hobbit',
+          author: 'J. R. R. Tolkien',
+          description: null,
+        },
+      },
+      isArchived: false,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    bookFormFixture.componentRef.setInput('book', book);
+    bookFormFixture.detectChanges();
+
+    setInput('#book-title', 'The Hobbit, revised');
+    submitForm();
+
+    expect(saveSpy).toHaveBeenCalledExactlyOnceWith({
+      translations: {
+        en: {
+          title: 'The Hobbit, revised',
+          author: book.author,
+          description: null,
+        },
+      },
+      genreId: book.genreId,
+    });
   });
 
   it('uses empty form values for missing external description and cover', () => {

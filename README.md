@@ -63,19 +63,28 @@ Start local development in this order:
 docker compose up -d postgres
 ```
 
-2. Start the NestJS API in a second terminal. It listens on `http://localhost:3000/api/v1`:
+2. Apply migrations after starting PostgreSQL. Optionally seed the catalog with sample books.
+
+```bash
+npm run prisma:migrate:deploy --workspace @booknest/api
+npm run prisma:seed --workspace @booknest/api
+```
+
+3. Start the NestJS API in a second terminal. It listens on `http://localhost:3000/api/v1`:
 
 ```bash
 npm run start:dev --workspace @booknest/api
 ```
 
-3. Start the Angular development server in a third terminal:
+4. Start the Angular development server in a third terminal:
 
 ```bash
 npm run start --workspace @booknest/web
 ```
 
 Open `http://localhost:4200`. The Angular development server automatically proxies relative `/api` requests to the NestJS API on port `3000`; no frontend API URL configuration or browser CORS setup is required for local development.
+
+Uploaded book covers are stored on disk in `apps/api/.booknest/covers` by default. Set `BOOK_COVERS_DIR` to an absolute path in the local `.env` file to store them elsewhere. Cover requests go through the same Angular proxy as other API requests.
 
 ### Create the initial administrator
 
