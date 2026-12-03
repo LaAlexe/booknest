@@ -22,3 +22,6 @@ npm-debug.log*
 
 # Prisma-generated artifacts
 apps/api/src/generated/prisma/
+
+# Local book covers
+.booknest/

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { BookStatus, ContentLocale, Prisma } from '@prisma/client';
+import { getBookCoverUrl } from '../book-covers/book-cover-url';
 import {
   requestedContentLocales,
   selectContentTranslation,
@@ -129,6 +130,7 @@ export class BooksService {
     return {
       id: true,
       coverUrl: true,
+      coverKey: true,
       status: true,
       createdAt: true,
       updatedAt: true,
@@ -165,7 +167,7 @@ export class BooksService {
       title: bookTranslation.title,
       author: bookTranslation.author,
       description: bookTranslation.description,
-      coverUrl: book.coverUrl,
+      coverUrl: getBookCoverUrl(book),
       status: book.status,
       createdAt: book.createdAt,
       updatedAt: book.updatedAt,

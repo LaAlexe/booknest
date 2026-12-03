@@ -1,12 +1,19 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { BookStatus, ContentLocale, ReservationStatus } from '@prisma/client';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { BookCoverStorageService } from '../src/book-covers/book-cover-storage.service';
 import { AppModule } from './../src/app.module';
 import { PrismaService } from './../src/database/prisma.service';
 
 describe('AppController (e2e)', () => {
+  let coverDirectory: string;
+  let bookCoverStorage: BookCoverStorageService;
   let apiApplication: INestApplication<App>;
   const findManyBooks = jest.fn();
   const findBook = jest.fn();
@@ -36,6 +43,7 @@ describe('AppController (e2e)', () => {
   };
   const storedPublicBook = {
     id: publicBook.id,
+    coverKey: null,
     coverUrl: publicBook.coverUrl,
     status: publicBook.status,
     createdAt: publicBook.createdAt,
@@ -78,10 +86,23 @@ describe('AppController (e2e)', () => {
       reservation: { create: createReservation },
     });
 
+  beforeAll(async () => {
+    coverDirectory = await mkdtemp(join(tmpdir(), 'booknest-covers-'));
+    bookCoverStorage = new BookCoverStorageService(
+      new ConfigService({ BOOK_COVERS_DIR: coverDirectory }),
+    );
+  });
+
+  afterAll(async () => {
+    await rm(coverDirectory, { recursive: true, force: true });
+  });
+
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
+      .overrideProvider(BookCoverStorageService)
+      .useValue(bookCoverStorage)
       .overrideProvider(PrismaService)
       .useValue({
         book: {
@@ -119,6 +140,42 @@ describe('AppController (e2e)', () => {
       .get('/api/v1/health')
       .expect(200)
       .expect({ status: 'ok' });
+  });
+
+  it('serves a stored cover at the URL returned by the public catalog', async () => {
+    const coverKey = `books/${publicBook.id}/81bd453e-c5d3-4f66-9c70-847483dce162.png`;
+    const image = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0v8AAAAASUVORK5CYII=',
+      'base64',
+    );
+    await bookCoverStorage.uploadBookCover(coverKey, image);
+    findBook.mockResolvedValue({ ...storedPublicBook, coverKey });
+    const coverUrl = `/api/v1/covers/${coverKey}`;
+
+    await request(apiApplication.getHttpServer())
+      .get(`/api/v1/books/${publicBook.id}`)
+      .expect(200)
+      .expect((catalogResponse) => {
+        expect(catalogResponse.body).toMatchObject({ coverUrl });
+      });
+
+    await request(apiApplication.getHttpServer())
+      .get(coverUrl)
+      .expect(200)
+      .expect('Content-Type', 'image/png')
+      .expect('X-Content-Type-Options', 'nosniff')
+      .expect((coverResponse) => {
+        expect(coverResponse.body).toEqual(image);
+      });
+
+    await bookCoverStorage.deleteBookCover(coverKey);
+    await request(apiApplication.getHttpServer()).get(coverUrl).expect(404);
+  });
+
+  it('rejects cover requests with path separators in the file name', async () => {
+    await request(apiApplication.getHttpServer())
+      .get(`/api/v1/covers/books/${publicBook.id}/..%2fconfiguration.png`)
+      .expect(404);
   });
 
   it('/api/v1/books (GET)', () => {

@@ -11,7 +11,8 @@ import { CreateAdminBookDto } from './dto/create-admin-book.dto';
 import { UpdateAdminBookDto } from './dto/update-admin-book.dto';
 import { BookTranslationDto } from './dto/book-translations.dto';
 import { AdminBook, AdminBookTranslation } from './models/admin-book.model';
-import { S3Service } from '../s3/s3.service';
+import { BookCoverStorageService } from '../book-covers/book-cover-storage.service';
+import { getBookCoverUrl } from '../book-covers/book-cover-url';
 import { randomUUID } from 'crypto';
 
 const adminBookSelect = Prisma.validator<Prisma.BookSelect>()({
@@ -45,7 +46,7 @@ type StoredAdminBook = Prisma.BookGetPayload<{
 export class AdminBooksService {
   constructor(
     private readonly prismaService: PrismaService,
-    private readonly s3Service: S3Service,
+    private readonly bookCoverStorage: BookCoverStorageService,
   ) {}
 
   async findAll(
@@ -55,7 +56,7 @@ export class AdminBooksService {
       select: adminBookSelect,
       orderBy: [{ isArchived: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
     });
-    return Promise.all(books.map((book) => this.toAdminBook(book, locale)));
+    return books.map((book) => this.toAdminBook(book, locale));
   }
 
   async findOne(
@@ -132,7 +133,7 @@ export class AdminBooksService {
     });
 
     if (isCoverUrlUpdated && currentBook.coverKey) {
-      await this.s3Service.deleteBookCover(currentBook.coverKey);
+      await this.bookCoverStorage.deleteBookCover(currentBook.coverKey);
     }
 
     return this.toAdminBook(book);
@@ -157,11 +158,7 @@ export class AdminBooksService {
     const extension = this.getCoverExtension(file.mimetype);
     const newCoverKey = `books/${bookId}/${randomUUID()}.${extension}`;
 
-    await this.s3Service.uploadBookCover(
-      newCoverKey,
-      file.buffer,
-      file.mimetype,
-    );
+    await this.bookCoverStorage.uploadBookCover(newCoverKey, file.buffer);
 
     const book = await this.prismaService.book.update({
       where: { id: bookId },
@@ -173,7 +170,7 @@ export class AdminBooksService {
     });
 
     if (currentBook.coverKey) {
-      await this.s3Service.deleteBookCover(currentBook.coverKey);
+      await this.bookCoverStorage.deleteBookCover(currentBook.coverKey);
     }
 
     return this.toAdminBook(book);
@@ -256,10 +253,10 @@ export class AdminBooksService {
     };
   }
 
-  private async toAdminBook(
+  private toAdminBook(
     book: StoredAdminBook,
     locale: ContentLocale = ContentLocale.en,
-  ): Promise<AdminBook> {
+  ): AdminBook {
     const englishTranslation = selectContentTranslation(
       book.translations,
       ContentLocale.en,
@@ -276,15 +273,12 @@ export class AdminBooksService {
       locale,
     );
 
-    const coverUrl = book.coverKey
-      ? await this.s3Service.getBookCoverUrl(book.coverKey)
-      : book.coverUrl;
     return {
       id: book.id,
       title: effectiveTranslation.title,
       author: effectiveTranslation.author,
       description: effectiveTranslation.description,
-      coverUrl: coverUrl,
+      coverUrl: getBookCoverUrl(book),
       status: book.status,
       genreId: book.genreId,
       genre: {

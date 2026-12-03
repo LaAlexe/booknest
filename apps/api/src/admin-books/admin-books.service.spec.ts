@@ -2,7 +2,7 @@ import { ConflictException } from '@nestjs/common';
 import { BookStatus, ContentLocale } from '@prisma/client';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../database/prisma.service';
-import { S3Service } from '../s3/s3.service';
+import { BookCoverStorageService } from '../book-covers/book-cover-storage.service';
 import { AdminBooksService } from './admin-books.service';
 
 describe('AdminBooksService', () => {
@@ -60,9 +60,6 @@ describe('AdminBooksService', () => {
   );
   const uploadBookCover = jest.fn(() => Promise.resolve());
   const deleteBookCover = jest.fn(() => Promise.resolve());
-  const getBookCoverUrl = jest.fn((coverKey: string) =>
-    Promise.resolve(`https://book-covers.example/${coverKey}`),
-  );
   let adminBooksService: AdminBooksService;
 
   beforeEach(async () => {
@@ -83,11 +80,10 @@ describe('AdminBooksService', () => {
           },
         },
         {
-          provide: S3Service,
+          provide: BookCoverStorageService,
           useValue: {
             uploadBookCover,
             deleteBookCover,
-            getBookCoverUrl,
           },
         },
       ],
