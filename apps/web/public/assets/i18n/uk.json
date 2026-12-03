@@ -1,6 +1,6 @@
 {
   "common": {
-    "app": { "tagline": "Громадська бібліотека" },
+    "app": { "tagline": "Моя затишна бібліотека" },
     "language": { "label": "Оберіть мову" },
     "administration": "Адміністрування",
     "actions": "Дії",

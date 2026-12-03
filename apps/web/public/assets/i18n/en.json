@@ -1,6 +1,6 @@
 {
   "common": {
-    "app": { "tagline": "Community library" },
+    "app": { "tagline": "My cozy library" },
     "language": { "label": "Choose language" },
     "administration": "Administration",
     "actions": "Actions",
