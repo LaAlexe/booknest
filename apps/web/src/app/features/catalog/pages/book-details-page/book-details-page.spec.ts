@@ -135,7 +135,7 @@ describe('BookDetailsPage', () => {
     bookDetailsFixture.detectChanges();
 
     expect(bookDetailsElement.textContent).toContain('Reserved');
-    expect(bookDetailsElement.textContent).toContain('Reservation confirmed');
+    expect(bookDetailsElement.textContent).toContain('Reservation received');
   });
 
   it('updates the displayed status when reservation availability conflicts', async () => {

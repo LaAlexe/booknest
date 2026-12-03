@@ -1,11 +1,11 @@
 <section class="reservation" aria-labelledby="reservation-heading">
   @if (successfulReservation(); as reservation) {
-  <div class="message message--success" role="status">
+  <div class="message message--awaiting-handover" role="status">
     <h2 id="reservation-heading">
-      {{ 'reservation.confirmedTitle' | translate }}
+      {{ 'reservation.receivedTitle' | translate }}
     </h2>
     <p>
-      {{ 'reservation.confirmedMessage' | translate: { requesterName:
+      {{ 'reservation.receivedMessage' | translate: { requesterName:
       reservation.requesterName } }}
       <strong>{{ reservation.telegramUsername }}</strong>
     </p>

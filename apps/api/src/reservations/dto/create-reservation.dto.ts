@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
 
-const TELEGRAM_USERNAME_PATTERN = /^@[a-z][a-z0-9_]{4,31}$/;
+const TELEGRAM_USERNAME_PATTERN = /^@[a-z][a-z0-9_]*$/;
 
 const trimRequesterName = ({
   value: requesterNameInput,
@@ -38,7 +38,7 @@ export class CreateReservationDto {
   @IsString()
   @Matches(TELEGRAM_USERNAME_PATTERN, {
     message:
-      'telegramUsername must contain 5 to 32 letters, numbers, or underscores and start with a letter',
+      'telegramUsername must start with a letter and contain only letters, numbers, or underscores',
   })
   telegramUsername!: string;
 }

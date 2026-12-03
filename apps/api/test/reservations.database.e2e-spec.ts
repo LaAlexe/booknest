@@ -62,26 +62,29 @@ describe('Reservation concurrency (database e2e)', () => {
     await apiApplication.close();
   });
 
-  it('creates a reserved reservation and changes the book to RESERVED', async () => {
-    const availableBook = await createTestBook();
+  it.each(['@abc', `@${'a'.repeat(40)}`])(
+    'creates a reservation with Telegram username %s',
+    async (telegramUsername) => {
+      const availableBook = await createTestBook();
 
-    const reservationResponse = await request(apiApplication.getHttpServer())
-      .post(`/api/v1/books/${availableBook.id}/reservations`)
-      .send({
+      const reservationResponse = await request(apiApplication.getHttpServer())
+        .post(`/api/v1/books/${availableBook.id}/reservations`)
+        .send({
+          requesterName: 'Svitlana',
+          telegramUsername,
+        })
+        .expect(201);
+
+      expect(reservationResponse.body).toMatchObject({
+        bookId: availableBook.id,
         requesterName: 'Svitlana',
-        telegramUsername: '@username',
-      })
-      .expect(201);
-
-    expect(reservationResponse.body).toMatchObject({
-      bookId: availableBook.id,
-      requesterName: 'Svitlana',
-      telegramUsername: '@username',
-      status: ReservationStatus.RESERVED,
-      book: { status: BookStatus.RESERVED },
-    });
-    await expectBookStatus(availableBook.id, BookStatus.RESERVED);
-  });
+        telegramUsername,
+        status: ReservationStatus.RESERVED,
+        book: { status: BookStatus.RESERVED },
+      });
+      await expectBookStatus(availableBook.id, BookStatus.RESERVED);
+    },
+  );
 
   it('does not reserve an archived book', async () => {
     const archivedBook = await createTestBook(true);
@@ -105,8 +108,8 @@ describe('Reservation concurrency (database e2e)', () => {
 
     await expect(
       reservationsService.create(availableBook.id, {
-        requesterName: 'Svitlana',
-        telegramUsername: `@${'a'.repeat(40)}`,
+        requesterName: 'a'.repeat(151),
+        telegramUsername: '@username',
       }),
     ).rejects.toThrow();
 

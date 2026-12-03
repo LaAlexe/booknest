@@ -29,7 +29,7 @@ describe('CreateReservationDto', () => {
     },
   );
 
-  it.each([undefined, '', '@abc', '@1username', '@invalid-name', '@username!'])(
+  it.each([undefined, '', '@', '@1username', '@invalid-name', '@username!'])(
     'rejects invalid telegramUsername %p',
     async (invalidTelegramUsername) => {
       const reservationRequest = plainToInstance(CreateReservationDto, {

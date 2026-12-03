@@ -24,12 +24,16 @@
     </label>
     <label>
       {{ 'catalog.genreLabel' | translate }}
-      <select [formControl]="genreControl" (change)="applyFilters()">
-        <option value="">{{ 'catalog.allGenres' | translate }}</option>
-        @for (availableGenre of availableGenres(); track availableGenre.id) {
-        <option [value]="availableGenre.slug">{{ availableGenre.name }}</option>
-        }
-      </select>
+      <span class="genre-select">
+        <select [formControl]="genreControl" (change)="applyFilters()">
+          <option value="">{{ 'catalog.allGenres' | translate }}</option>
+          @for (availableGenre of availableGenres(); track availableGenre.id) {
+          <option [value]="availableGenre.slug">
+            {{ availableGenre.name }}
+          </option>
+          }
+        </select>
+      </span>
     </label>
     <button type="submit">{{ 'catalog.search' | translate }}</button>
   </form>
