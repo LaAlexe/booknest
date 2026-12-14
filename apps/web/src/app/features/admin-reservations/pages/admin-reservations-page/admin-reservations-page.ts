@@ -1,9 +1,24 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  TemplateRef,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import {
+  MatDialog,
+  MatDialogModule,
+  MatDialogState,
+} from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { catchError, EMPTY, finalize, Observable } from 'rxjs';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AdminNavigation } from '../../../../shared/components/admin-navigation/admin-navigation';
 import { LocalizedDatePipe } from '../../../../shared/pipes/localized-date.pipe';
 import {
@@ -16,7 +31,16 @@ type ReservationAction = 'borrow' | 'return' | 'cancel';
 
 @Component({
   selector: 'app-admin-reservations-page',
-  imports: [AdminNavigation, FormsModule, LocalizedDatePipe, TranslatePipe],
+  imports: [
+    AdminNavigation,
+    FormsModule,
+    LocalizedDatePipe,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    TranslatePipe,
+  ],
   templateUrl: './admin-reservations-page.html',
   styleUrl: './admin-reservations-page.scss',
 })
@@ -25,7 +49,8 @@ export class AdminReservationsPage implements OnInit {
     AdminReservationsApiService,
   );
   private readonly destroyRef = inject(DestroyRef);
-  private readonly translateService = inject(TranslateService);
+  private readonly dialog = inject(MatDialog);
+  private readonly cancellationDialogId = 'cancel-reservation';
   private readonly pageSize = 20;
 
   protected readonly reservations = signal<AdminReservation[]>([]);
@@ -81,23 +106,45 @@ export class AdminReservationsPage implements OnInit {
     );
   }
 
-  protected cancelReservation(reservation: AdminReservation): void {
-    if (this.pendingReservationId() !== null) {
+  protected openCancellationDialog(
+    reservation: AdminReservation,
+    dialogTemplate: TemplateRef<{ $implicit: AdminReservation }>,
+  ): void {
+    if (
+      this.pendingReservationId() !== null ||
+      this.dialog.getDialogById(this.cancellationDialogId)
+    ) {
       return;
     }
-    const cancellationReason = window.prompt(
-      this.translateService.instant('admin.reservations.cancelPrompt', {
-        title: reservation.book.title,
-      }),
-      '',
+    this.dialog.open(dialogTemplate, {
+      id: this.cancellationDialogId,
+      data: reservation,
+      ariaDescribedBy: 'cancellation-description',
+      autoFocus: '.keep-reservation',
+      width: '30rem',
+      maxWidth: 'calc(100vw - 2rem)',
+    });
+  }
+
+  protected confirmCancellation(
+    reservation: AdminReservation,
+    enteredReason: string,
+  ): void {
+    const cancellationDialog = this.dialog.getDialogById(
+      this.cancellationDialogId,
     );
-    if (cancellationReason === null) {
+    if (
+      cancellationDialog?.getState() !== MatDialogState.OPEN ||
+      this.pendingReservationId() !== null
+    ) {
       return;
     }
+    const cancellationReason = enteredReason.trim() || null;
+    cancellationDialog.close();
     this.performAction(reservation, () =>
       this.adminReservationsApiService.cancel(
         reservation.id,
-        cancellationReason.trim() || null,
+        cancellationReason,
       ),
     );
   }

@@ -172,18 +172,49 @@ describe('AdminReservationsPage', () => {
     expect(getPageElement().textContent).toContain('Completed');
   });
 
-  it('cancels reserved reservations with an optional reason', async () => {
+  it.each([
+    {
+      enteredReason: '  No longer needed  ',
+      expectedReason: 'No longer needed',
+    },
+    { enteredReason: '   ', expectedReason: null },
+  ])(
+    'cancels only after confirmation with reason $expectedReason',
+    async ({ enteredReason, expectedReason }) => {
+      await configurePage([reservedReservation]);
+      const dialog = openCancellationDialog();
+      const reasonInput = dialog.querySelector('textarea');
+      if (!reasonInput) {
+        throw new Error('Cancellation reason field is missing');
+      }
+      reasonInput.value = enteredReason;
+      reasonInput.dispatchEvent(new Event('input'));
+      pageFixture.detectChanges();
+
+      expect(dialog.getAttribute('role')).toBe('dialog');
+      expect(dialog.textContent).toContain('The Hobbit');
+      expect(cancelSpy).not.toHaveBeenCalled();
+
+      findButton('Cancel reservation', dialog).click();
+      pageFixture.detectChanges();
+
+      expect(cancelSpy).toHaveBeenCalledExactlyOnceWith(
+        reservedReservation.id,
+        expectedReason,
+      );
+      await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+      expect(getPageElement().textContent).toContain('Cancelled');
+    },
+  );
+
+  it('keeps the reservation when the cancellation dialog is dismissed', async () => {
     await configurePage([reservedReservation]);
-    vi.spyOn(window, 'prompt').mockReturnValue('No longer needed');
+    const dialog = openCancellationDialog();
 
-    findButton('Cancel').click();
-    pageFixture.detectChanges();
+    findButton('Keep reservation', dialog).click();
 
-    expect(cancelSpy).toHaveBeenCalledWith(
-      reservedReservation.id,
-      'No longer needed',
-    );
-    expect(getPageElement().textContent).toContain('Cancelled');
+    await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+    expect(cancelSpy).not.toHaveBeenCalled();
   });
 
   it('reloads the reservation and explains a 409 conflict', async () => {
@@ -224,14 +255,27 @@ describe('AdminReservationsPage', () => {
     );
   });
 
+  function openCancellationDialog(): HTMLElement {
+    findButton('Cancel').click();
+    pageFixture.detectChanges();
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+    if (!dialog) {
+      throw new Error('Cancellation dialog is missing');
+    }
+    return dialog;
+  }
+
   function getPageElement(): HTMLElement {
     return pageFixture.nativeElement as HTMLElement;
   }
 
-  function findButton(buttonText: string): HTMLButtonElement {
-    const matchingButton = [
-      ...getPageElement().querySelectorAll('button'),
-    ].find((button) => button.textContent?.trim() === buttonText);
+  function findButton(
+    buttonText: string,
+    container = getPageElement(),
+  ): HTMLButtonElement {
+    const matchingButton = [...container.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === buttonText,
+    );
     if (!matchingButton) {
       throw new Error(`Could not find button: ${buttonText}`);
     }

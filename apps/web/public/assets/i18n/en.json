@@ -1,6 +1,6 @@
 {
   "common": {
-    "app": { "tagline": "Community library" },
+    "app": { "tagline": "My cozy library" },
     "language": { "label": "Choose language" },
     "administration": "Administration",
     "actions": "Actions",
@@ -46,8 +46,8 @@
     "noDescription": "No description is available for this book."
   },
   "reservation": {
-    "confirmedTitle": "Reservation confirmed",
-    "confirmedMessage": "This book is reserved for {{requesterName}}. Telegram:",
+    "receivedTitle": "Reservation received",
+    "receivedMessage": "The book is reserved for {{requesterName}}. An administrator still needs to confirm pickup. Your Telegram username:",
     "conflictTitle": "No longer available",
     "conflictMessage": "Another reader reserved this book before your request completed.",
     "unavailableTitle": "Currently unavailable",
@@ -56,7 +56,7 @@
     "nameLabel": "Your name",
     "nameError": "Enter your name (maximum 150 characters).",
     "telegramLabel": "Telegram username",
-    "telegramError": "Enter 5–32 letters, numbers, or underscores, starting with a letter. The @ is optional.",
+    "telegramError": "Start with a letter and use only letters, numbers, or underscores. The @ is optional.",
     "submitError": "We couldn't complete your reservation. Please try again.",
     "reserving": "Reserving…",
     "reserve": "Reserve"
@@ -173,7 +173,11 @@
       "markingReturned": "Marking returned…",
       "cancel": "Cancel",
       "cancelling": "Cancelling…",
-      "cancelPrompt": "Cancel the reservation for “{{title}}”? Add an optional reason:",
+      "cancelTitle": "Cancel reservation",
+      "cancelDescription": "Cancel the reservation for “{{title}}”?",
+      "cancelReasonLabel": "Reason (optional)",
+      "cancelBack": "Keep reservation",
+      "cancelConfirm": "Cancel reservation",
       "noActions": "No actions",
       "paginationLabel": "Reservation pages"
     }

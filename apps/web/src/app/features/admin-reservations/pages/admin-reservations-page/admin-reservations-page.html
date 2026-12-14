@@ -148,7 +148,7 @@
               class="secondary-action"
               type="button"
               [disabled]="pendingReservationId() !== null"
-              (click)="cancelReservation(reservation)"
+              (click)="openCancellationDialog(reservation, cancellationDialog)"
             >
               {{ actionLabel(reservation.id, 'cancel') | translate }}
             </button>
@@ -197,3 +197,40 @@
   </nav>
   }
 </section>
+
+<ng-template #cancellationDialog let-reservation>
+  <form (ngSubmit)="confirmCancellation(reservation, reasonInput.value)">
+    <h2 mat-dialog-title>{{ 'admin.reservations.cancelTitle' | translate }}</h2>
+    <mat-dialog-content>
+      <p id="cancellation-description">
+        {{ 'admin.reservations.cancelDescription' | translate: { title:
+        reservation.book.title } }}
+      </p>
+      <mat-form-field class="cancellation-reason" appearance="outline">
+        <mat-label
+          >{{ 'admin.reservations.cancelReasonLabel' | translate }}</mat-label
+        >
+        <textarea
+          #reasonInput
+          matInput
+          name="cancellationReason"
+          rows="3"
+          maxlength="1000"
+        ></textarea>
+      </mat-form-field>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button
+        mat-button
+        mat-dialog-close
+        type="button"
+        class="keep-reservation"
+      >
+        {{ 'admin.reservations.cancelBack' | translate }}
+      </button>
+      <button mat-flat-button type="submit" class="confirm-cancellation">
+        {{ 'admin.reservations.cancelConfirm' | translate }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</ng-template>

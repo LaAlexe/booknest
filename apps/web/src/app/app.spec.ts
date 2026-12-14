@@ -40,11 +40,11 @@ describe('App', () => {
 
     languageButtons[1]?.dispatchEvent(new Event('click'));
     appFixture.detectChanges();
-    expect(appElement.textContent).toContain('Громадська бібліотека');
+    expect(appElement.textContent).toContain('Моя затишна бібліотека');
     expect(languageButtons[1]?.getAttribute('aria-pressed')).toBe('true');
 
     languageButtons[0]?.dispatchEvent(new Event('click'));
     appFixture.detectChanges();
-    expect(appElement.textContent).toContain('Community library');
+    expect(appElement.textContent).toContain('My cozy library');
   });
 });

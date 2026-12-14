@@ -41,6 +41,28 @@ select {
   padding: 0.55rem 0.7rem;
   width: 100%;
 }
+.genre-select {
+  position: relative;
+}
+
+.genre-select select {
+  appearance: none;
+  padding-inline-end: 2rem;
+}
+
+.genre-select::after {
+  border-block-end: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  block-size: 0.45rem;
+  content: '';
+  inline-size: 0.45rem;
+  inset-block-start: 50%;
+  inset-inline-end: 0.85rem;
+  pointer-events: none;
+  position: absolute;
+  transform: translateY(-70%) rotate(45deg);
+}
+
 button {
   background: #17634e;
   border: 0;

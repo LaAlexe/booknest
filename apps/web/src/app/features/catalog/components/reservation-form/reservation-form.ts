@@ -25,7 +25,7 @@ import {
 import { ReservationApiService } from '../../services/reservation-api.service';
 import { trimmedRequiredValidator } from '../../../../shared/validators/trimmed-required.validator';
 
-const TELEGRAM_USERNAME_PATTERN = /^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/;
+const TELEGRAM_USERNAME_PATTERN = /^@?[a-zA-Z][a-zA-Z0-9_]*$/;
 
 const validTelegramUsername = (
   formControl: AbstractControl<string>,

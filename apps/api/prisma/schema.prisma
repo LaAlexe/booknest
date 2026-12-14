@@ -91,7 +91,7 @@ model Reservation {
   bookId             String            @map("book_id") @db.Uuid
   book               Book              @relation(fields: [bookId], references: [id], onDelete: Restrict)
   requesterName      String            @map("requester_name") @db.VarChar(150)
-  telegramUsername   String            @map("telegram_username") @db.VarChar(33)
+  telegramUsername   String            @map("telegram_username") @db.Text
   status             ReservationStatus @default(RESERVED)
   reservedAt         DateTime          @default(now()) @map("reserved_at")
   borrowedAt         DateTime?         @map("borrowed_at")

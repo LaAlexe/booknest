@@ -106,23 +106,27 @@ describe('ReservationForm', () => {
       reservationFixture.detectChanges();
 
       expect(getReservationElement().textContent).toContain(
-        '5–32 letters, numbers, or underscores',
+        'Start with a letter',
       );
       expect(createReservationSpy).not.toHaveBeenCalled();
     },
   );
 
-  it('submits valid reservation details', async () => {
-    await configureReservationFormTest();
-    completeValidForm();
+  it.each(['abc', 'a'.repeat(40)])(
+    'submits a valid Telegram username %s',
+    async (telegramUsername) => {
+      await configureReservationFormTest();
+      setFormInput('#requester-name', 'Svitlana');
+      setFormInput('#telegram-username', telegramUsername);
 
-    submitForm();
+      submitForm();
 
-    expect(createReservationSpy).toHaveBeenCalledWith('book-1', {
-      requesterName: 'Svitlana',
-      telegramUsername: 'Username',
-    });
-  });
+      expect(createReservationSpy).toHaveBeenCalledWith('book-1', {
+        requesterName: 'Svitlana',
+        telegramUsername,
+      });
+    },
+  );
 
   it('prevents duplicate submissions while a request is pending', async () => {
     const pendingReservation = new Subject<Reservation>();
@@ -139,7 +143,7 @@ describe('ReservationForm', () => {
     ).toContain('Reserving');
   });
 
-  it('shows the success state and normalized Telegram username', async () => {
+  it('shows the handover notice and normalized Telegram username', async () => {
     await configureReservationFormTest();
     completeValidForm();
 
@@ -147,7 +151,11 @@ describe('ReservationForm', () => {
     reservationFixture.detectChanges();
 
     const reservationElement = getReservationElement();
-    expect(reservationElement.textContent).toContain('Reservation confirmed');
+    const handoverNotice = reservationElement.querySelector('[role="status"]');
+    expect(handoverNotice?.textContent).toContain('Reservation received');
+    expect(handoverNotice?.textContent).toContain(
+      'An administrator still needs to confirm pickup',
+    );
     expect(reservationElement.textContent).toContain('@username');
     expect(reservationElement.querySelector('form')).toBeNull();
   });
