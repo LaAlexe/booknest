@@ -173,7 +173,11 @@
       "markingReturned": "Marking returned…",
       "cancel": "Cancel",
       "cancelling": "Cancelling…",
-      "cancelPrompt": "Cancel the reservation for “{{title}}”? Add an optional reason:",
+      "cancelTitle": "Cancel reservation",
+      "cancelDescription": "Cancel the reservation for “{{title}}”?",
+      "cancelReasonLabel": "Reason (optional)",
+      "cancelBack": "Keep reservation",
+      "cancelConfirm": "Cancel reservation",
       "noActions": "No actions",
       "paginationLabel": "Reservation pages"
     }

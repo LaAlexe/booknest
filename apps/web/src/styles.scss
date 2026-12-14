@@ -1,4 +1,22 @@
+@use '@angular/material' as mat;
+
 :root {
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$green-palette,
+      ),
+      typography: Inter,
+      density: 0,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: #17634e,
+    )
+  );
+
   color: #17211e;
   font-family:
     Inter,

@@ -173,7 +173,11 @@
       "markingReturned": "Позначення…",
       "cancel": "Скасувати",
       "cancelling": "Скасування…",
-      "cancelPrompt": "Скасувати бронювання книги «{{title}}»? Додайте необов’язкову причину:",
+      "cancelTitle": "Скасування бронювання",
+      "cancelDescription": "Скасувати бронювання книги «{{title}}»?",
+      "cancelReasonLabel": "Причина (необов’язково)",
+      "cancelBack": "Залишити бронювання",
+      "cancelConfirm": "Скасувати бронювання",
       "noActions": "Немає дій",
       "paginationLabel": "Сторінки бронювань"
     }
