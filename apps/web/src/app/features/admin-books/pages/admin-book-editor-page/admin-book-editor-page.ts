@@ -1,4 +1,11 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -29,6 +36,8 @@ import { AdminBooksApiService } from '../../services/admin-books-api.service';
   styleUrl: './admin-book-editor-page.scss',
 })
 export class AdminBookEditorPage implements OnInit {
+  private readonly bookForm = viewChild.required(AdminBookForm);
+
   private readonly adminBooksApiService = inject(AdminBooksApiService);
   private readonly catalogApiService = inject(CatalogApiService);
   private readonly activatedRoute = inject(ActivatedRoute);
@@ -131,5 +140,6 @@ export class AdminBookEditorPage implements OnInit {
 
   protected selectExternalBook(externalBook: ExternalBookSearchResult): void {
     this.selectedExternalBook.set(externalBook);
+    this.bookForm().focusTitle();
   }
 }

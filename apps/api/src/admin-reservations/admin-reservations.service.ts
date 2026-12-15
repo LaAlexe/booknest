@@ -30,7 +30,6 @@ const adminReservationSelect = Prisma.validator<Prisma.ReservationSelect>()({
       id: true,
       status: true,
       translations: {
-        where: { locale: ContentLocale.en },
         select: { locale: true, title: true, author: true },
       },
     },
@@ -77,7 +76,6 @@ export class AdminReservationsService {
             book: {
               translations: {
                 some: {
-                  locale: ContentLocale.en,
                   OR: [
                     { title: { contains: query.q, mode: 'insensitive' } },
                     { author: { contains: query.q, mode: 'insensitive' } },

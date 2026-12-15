@@ -1,10 +1,12 @@
 import {
   Component,
   effect,
+  ElementRef,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import {
   AbstractControl,
@@ -46,6 +48,9 @@ const optionalTranslationValidator: ValidatorFn = (
   styleUrl: './admin-book-form.scss',
 })
 export class AdminBookForm {
+  private readonly titleInput =
+    viewChild.required<ElementRef<HTMLInputElement>>('titleInput');
+
   private readonly formBuilder = inject(FormBuilder);
 
   readonly book = input<AdminBook | null>(null);
@@ -57,8 +62,8 @@ export class AdminBookForm {
   protected readonly hasAttemptedSubmission = signal(false);
   protected readonly bookForm = this.formBuilder.nonNullable.group({
     translations: this.formBuilder.nonNullable.group({
-      en: this.createRequiredTranslationGroup(),
-      uk: this.formBuilder.nonNullable.group(
+      uk: this.createRequiredTranslationGroup(),
+      en: this.formBuilder.nonNullable.group(
         {
           title: ['', Validators.maxLength(255)],
           author: ['', Validators.maxLength(255)],
@@ -88,6 +93,10 @@ export class AdminBookForm {
     });
   }
 
+  focusTitle(): void {
+    this.titleInput().nativeElement.focus();
+  }
+
   protected submitBook(): void {
     this.hasAttemptedSubmission.set(true);
     if (this.bookForm.invalid || this.isSaving()) {
@@ -95,15 +104,15 @@ export class AdminBookForm {
       return;
     }
     const formValue = this.bookForm.getRawValue();
-    const ukrainianTranslation = this.normalizeTranslation(
-      formValue.translations.uk,
+    const englishTranslation = this.normalizeTranslation(
+      formValue.translations.en,
     );
     const coverUrl = formValue.coverUrl.trim();
     this.saveBook.emit({
       translations: {
-        en: this.normalizeTranslation(formValue.translations.en),
-        ...(ukrainianTranslation.title || ukrainianTranslation.author
-          ? { uk: ukrainianTranslation }
+        uk: this.normalizeTranslation(formValue.translations.uk),
+        ...(englishTranslation.title || englishTranslation.author
+          ? { en: englishTranslation }
           : {}),
       },
       ...(coverUrl || !this.hasStoredCover(this.book())
@@ -131,15 +140,15 @@ export class AdminBookForm {
   private patchExistingBook(book: AdminBook): void {
     this.bookForm.setValue({
       translations: {
-        en: {
-          title: book.translations.en.title,
-          author: book.translations.en.author,
-          description: book.translations.en.description ?? '',
-        },
         uk: {
           title: book.translations.uk?.title ?? '',
           author: book.translations.uk?.author ?? '',
           description: book.translations.uk?.description ?? '',
+        },
+        en: {
+          title: book.translations.en?.title ?? '',
+          author: book.translations.en?.author ?? '',
+          description: book.translations.en?.description ?? '',
         },
       },
       coverUrl: this.hasStoredCover(book) ? '' : (book.coverUrl ?? ''),
@@ -156,7 +165,7 @@ export class AdminBookForm {
   ): void {
     this.bookForm.patchValue({
       translations: {
-        en: {
+        uk: {
           title: externalBook.title,
           author: externalBook.authors.join(', '),
           description: externalBook.description ?? '',

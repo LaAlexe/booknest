@@ -85,7 +85,9 @@ button:disabled {
   background: #fff;
   border: 1px solid #dfe4df;
   border-radius: 0.75rem;
+  color: inherit;
   overflow: hidden;
+  text-decoration: none;
 }
 .book-card__cover {
   align-items: center;
@@ -122,11 +124,8 @@ button:disabled {
   font-size: 1.2rem;
   margin: 0.75rem 0 0.25rem;
 }
-.book-card h2 a {
-  color: #17211e;
-  text-decoration: none;
-}
-.book-card h2 a:hover {
+.book-card:hover h2,
+.book-card:focus-visible h2 {
   text-decoration: underline;
 }
 .author {

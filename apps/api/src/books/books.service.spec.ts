@@ -115,11 +115,51 @@ describe('BooksService', () => {
       Object.assign(new ListBooksQueryDto(), { q: 'tolkien' }),
     );
 
-    const searchArguments = findManyBooks.mock.calls[0]?.[0] as {
-      where: { isArchived: boolean; translations: unknown };
+    const matches = {
+      OR: [
+        { title: { contains: 'tolkien', mode: 'insensitive' } },
+        { author: { contains: 'tolkien', mode: 'insensitive' } },
+      ],
     };
-    expect(searchArguments.where.isArchived).toBe(false);
-    expect(searchArguments.where.translations).toBeDefined();
+    expect(findManyBooks).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          isArchived: false,
+          OR: [
+            {
+              translations: { some: { locale: ContentLocale.en, ...matches } },
+            },
+            {
+              AND: [
+                { translations: { none: { locale: ContentLocale.en } } },
+                {
+                  translations: {
+                    some: { locale: ContentLocale.uk, ...matches },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    );
+  });
+
+  it('shows Ukrainian content when English is unavailable', async () => {
+    findFirstBook.mockResolvedValue({
+      ...storedBook,
+      translations: [
+        {
+          locale: ContentLocale.uk,
+          title: 'Гобіт',
+          author: 'Толкін',
+          description: null,
+        },
+      ],
+    });
+    await expect(
+      booksService.findOne(publicBook.id, ContentLocale.en),
+    ).resolves.toMatchObject({ title: 'Гобіт', author: 'Толкін' });
   });
 
   it('applies page and page-size offsets', async () => {

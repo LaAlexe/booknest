@@ -39,9 +39,9 @@ describe('AdminBookForm', () => {
     const bookFormText = getBookFormElement().textContent;
 
     expect(bookFormText).toContain('English');
-    expect(bookFormText).toContain('Required fallback content');
+    expect(bookFormText).toContain('Enter the title and author in Ukrainian');
     expect(bookFormText).toContain('Українська');
-    expect(bookFormText).toContain('Optional Ukrainian translation');
+    expect(bookFormText).toContain('Optional English translation');
   });
 
   it('shows validation errors and does not save an invalid book', () => {
@@ -60,15 +60,15 @@ describe('AdminBookForm', () => {
   it('emits trimmed catalog fields without a status field', () => {
     const saveSpy = vi.fn();
     bookFormFixture.componentInstance.saveBook.subscribe(saveSpy);
-    setInput('#book-title', ' The Hobbit ');
-    setInput('#book-author', ' J. R. R. Tolkien ');
+    setInput('#book-title-uk', ' The Hobbit ');
+    setInput('#book-author-uk', ' J. R. R. Tolkien ');
     setInput('#book-genre', 'genre-1');
 
     submitForm();
 
     expect(saveSpy).toHaveBeenCalledWith({
       translations: {
-        en: {
+        uk: {
           title: 'The Hobbit',
           author: 'J. R. R. Tolkien',
           description: null,
@@ -79,7 +79,7 @@ describe('AdminBookForm', () => {
     });
   });
 
-  it('emits optional Ukrainian translation fields when supplied', () => {
+  it('emits optional English translation fields when supplied', () => {
     const saveSpy = vi.fn();
     bookFormFixture.componentInstance.saveBook.subscribe(saveSpy);
     setInput('#book-title', 'The Hobbit');
@@ -108,11 +108,11 @@ describe('AdminBookForm', () => {
     );
   });
 
-  it('rejects a partial Ukrainian translation', () => {
+  it('rejects a partial English translation', () => {
     const saveSpy = vi.fn();
     bookFormFixture.componentInstance.saveBook.subscribe(saveSpy);
     setInput('#book-title', 'The Hobbit');
-    setInput('#book-author', 'J. R. R. Tolkien');
+    setInput('#book-author-uk', 'Дж. Р. Р. Толкін');
     setInput('#book-title-uk', 'Гобіт');
     setInput('#book-genre', 'genre-1');
 
@@ -120,7 +120,7 @@ describe('AdminBookForm', () => {
     bookFormFixture.detectChanges();
 
     expect(getBookFormElement().textContent).toContain(
-      'Enter both Ukrainian title and author',
+      'Enter both English title and author',
     );
     expect(saveSpy).not.toHaveBeenCalled();
   });
@@ -133,9 +133,12 @@ describe('AdminBookForm', () => {
     bookFormFixture.componentRef.setInput('externalBookPrefill', externalBook);
     bookFormFixture.detectChanges();
 
-    expect(getInputValue('#book-title')).toBe('Good Omens');
-    expect(getInputValue('#book-author')).toBe('Terry Pratchett, Neil Gaiman');
-    expect(getInputValue('#book-description')).toBe(
+    expect(getInputValue('#book-title')).toBe('');
+    expect(getInputValue('#book-title-uk')).toBe('Good Omens');
+    expect(getInputValue('#book-author-uk')).toBe(
+      'Terry Pratchett, Neil Gaiman',
+    );
+    expect(getInputValue('#book-description-uk')).toBe(
       'The apocalypse is coming.',
     );
     expect(getInputValue('#book-cover')).toBe(
@@ -158,7 +161,7 @@ describe('AdminBookForm', () => {
       genreId: 'genre-1',
       genre: { id: 'genre-1', name: 'Fantasy', slug: 'fantasy' },
       translations: {
-        en: {
+        uk: {
           title: 'The Hobbit',
           author: 'J. R. R. Tolkien',
           description: null,
@@ -171,12 +174,12 @@ describe('AdminBookForm', () => {
     bookFormFixture.componentRef.setInput('book', book);
     bookFormFixture.detectChanges();
 
-    setInput('#book-title', 'The Hobbit, revised');
+    setInput('#book-title-uk', 'The Hobbit, revised');
     submitForm();
 
     expect(saveSpy).toHaveBeenCalledExactlyOnceWith({
       translations: {
-        en: {
+        uk: {
           title: 'The Hobbit, revised',
           author: book.author,
           description: null,
@@ -194,7 +197,7 @@ describe('AdminBookForm', () => {
     });
     bookFormFixture.detectChanges();
 
-    expect(getInputValue('#book-description')).toBe('');
+    expect(getInputValue('#book-description-uk')).toBe('');
     expect(getInputValue('#book-cover')).toBe('');
   });
 

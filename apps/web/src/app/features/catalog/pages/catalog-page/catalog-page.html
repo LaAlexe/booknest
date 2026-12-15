@@ -52,7 +52,7 @@
   } @else {
   <div class="book-grid">
     @for (book of catalogPage()!.data; track book.id) {
-    <article class="book-card">
+    <a class="book-card" [routerLink]="['/books', book.id]">
       <div class="book-card__cover">
         @if (book.coverUrl) {
         <img
@@ -66,11 +66,11 @@
       </div>
       <div class="book-card__body">
         <app-availability-badge [status]="book.status" />
-        <h2><a [routerLink]="['/books', book.id]">{{ book.title }}</a></h2>
+        <h2>{{ book.title }}</h2>
         <p class="author">{{ book.author }}</p>
         <p class="genre">{{ book.genre.name }}</p>
       </div>
-    </article>
+    </a>
     }
   </div>
 

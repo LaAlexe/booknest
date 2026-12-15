@@ -201,14 +201,14 @@ export class AdminBooksService {
   }
 
   private translationCreateInputs(translations: {
-    en: BookTranslationDto;
-    uk?: BookTranslationDto;
+    en?: BookTranslationDto;
+    uk: BookTranslationDto;
   }): Prisma.BookTranslationCreateWithoutBookInput[] {
     return [
-      { locale: ContentLocale.en, ...translations.en },
-      ...(translations.uk
-        ? [{ locale: ContentLocale.uk, ...translations.uk }]
+      ...(translations.en
+        ? [{ locale: ContentLocale.en, ...translations.en }]
         : []),
+      { locale: ContentLocale.uk, ...translations.uk },
     ];
   }
 
@@ -257,9 +257,8 @@ export class AdminBooksService {
     book: StoredAdminBook,
     locale: ContentLocale = ContentLocale.en,
   ): AdminBook {
-    const englishTranslation = selectContentTranslation(
-      book.translations,
-      ContentLocale.en,
+    const englishTranslation = book.translations.find(
+      (translation) => translation.locale === ContentLocale.en,
     );
     const ukrainianTranslation = book.translations.find(
       (translation) => translation.locale === ContentLocale.uk,
@@ -287,7 +286,9 @@ export class AdminBooksService {
         name: effectiveGenre.name,
       },
       translations: {
-        en: this.toAdminTranslation(englishTranslation),
+        ...(englishTranslation
+          ? { en: this.toAdminTranslation(englishTranslation) }
+          : {}),
         ...(ukrainianTranslation
           ? { uk: this.toAdminTranslation(ukrainianTranslation) }
           : {}),

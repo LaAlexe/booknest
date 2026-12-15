@@ -29,6 +29,8 @@ Administrators can:
 
 Public accounts, notifications, waitlists, reviews, fines, multiple branches, and automatic Telegram integration are outside the MVP.
 
+The admin book form requires a Ukrainian title and author. English is optional, but a translation needs both fields. Google Books fills the Ukrainian fields with the original metadata without translating it. The catalog displays and searches the requested language when available and otherwise uses the other translation.
+
 ## Approved technical direction
 
 - Angular and TypeScript for the web application.

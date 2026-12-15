@@ -91,6 +91,17 @@ describe('CatalogPage', () => {
     expect(catalogElement.textContent).toContain('Available');
   });
 
+  it('links the entire book card to its details page', async () => {
+    await configureCatalogTest();
+    const catalogElement: HTMLElement = catalogFixture.nativeElement;
+    const bookLink = catalogElement.querySelector('a.book-card');
+
+    expect(bookLink?.getAttribute('href')).toBe('/books/book-1');
+    expect(bookLink?.querySelector('.book-card__cover')).not.toBeNull();
+    expect(bookLink?.textContent).toContain(catalogBook.author);
+    expect(bookLink?.textContent).toContain(catalogBook.title);
+  });
+
   it('renders Ukrainian catalog and status labels at runtime', async () => {
     await configureCatalogTest();
     TestBed.inject(LanguageService).setLanguage('uk');

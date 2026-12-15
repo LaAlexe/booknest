@@ -7,9 +7,9 @@ import { UpdateAdminBookDto } from './update-admin-book.dto';
 describe('admin book DTOs', () => {
   const validBookInput = {
     translations: {
-      en: {
-        title: 'The Hobbit',
-        author: 'J. R. R. Tolkien',
+      uk: {
+        title: 'Гобіт',
+        author: 'Дж. Р. Р. Толкін',
         description: null,
       },
     },
@@ -21,17 +21,17 @@ describe('admin book DTOs', () => {
     const createBook = plainToInstance(CreateAdminBookDto, {
       ...validBookInput,
       translations: {
-        en: { ...validBookInput.translations.en, title: ' The Hobbit ' },
+        uk: { ...validBookInput.translations.uk, title: ' Гобіт ' },
       },
     });
 
     await expect(validate(createBook)).resolves.toHaveLength(0);
-    expect(createBook.translations.en.title).toBe('The Hobbit');
+    expect(createBook.translations.uk.title).toBe('Гобіт');
   });
 
   it('rejects missing fields and invalid cover URLs', async () => {
     const createBook = plainToInstance(CreateAdminBookDto, {
-      translations: { en: { title: ' ', author: '' } },
+      translations: { uk: { title: ' ', author: '' } },
       coverUrl: 'not-a-url',
       genreId: 'not-a-uuid',
     });
@@ -39,10 +39,10 @@ describe('admin book DTOs', () => {
     expect(await validate(createBook)).not.toHaveLength(0);
   });
 
-  it('requires English content and allows valid optional Ukrainian content', async () => {
-    const missingEnglishTranslation = plainToInstance(CreateAdminBookDto, {
+  it('requires Ukrainian content and allows valid optional English content', async () => {
+    const missingUkrainianTranslation = plainToInstance(CreateAdminBookDto, {
       translations: {
-        uk: { title: 'Гобіт', author: 'Дж. Р. Р. Толкін' },
+        en: { title: 'The Hobbit', author: 'J. R. R. Tolkien' },
       },
       genreId: validBookInput.genreId,
     });
@@ -50,20 +50,20 @@ describe('admin book DTOs', () => {
       ...validBookInput,
       translations: {
         ...validBookInput.translations,
-        uk: { title: 'Гобіт', author: 'Дж. Р. Р. Толкін' },
+        en: { title: 'The Hobbit', author: 'J. R. R. Tolkien' },
       },
     });
 
-    expect(await validate(missingEnglishTranslation)).not.toHaveLength(0);
+    expect(await validate(missingUkrainianTranslation)).not.toHaveLength(0);
     await expect(validate(bilingualBook)).resolves.toHaveLength(0);
   });
 
-  it('rejects a partial Ukrainian translation object', async () => {
+  it('rejects a partial English translation object', async () => {
     const partiallyTranslatedBook = plainToInstance(CreateAdminBookDto, {
       ...validBookInput,
       translations: {
         ...validBookInput.translations,
-        uk: { title: 'Гобіт' },
+        en: { title: 'The Hobbit' },
       },
     });
 

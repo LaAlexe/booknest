@@ -105,15 +105,15 @@ describe('AdminBooksService', () => {
     expect(findManyArguments.where).toBeUndefined();
   });
 
-  it('creates an English-only available book', async () => {
+  it('creates a Ukrainian-only available book', async () => {
     countGenres.mockResolvedValue(1);
     createBook.mockResolvedValue(availableBook);
 
     await adminBooksService.create({
       translations: {
-        en: {
-          title: 'The Hobbit',
-          author: 'J. R. R. Tolkien',
+        uk: {
+          title: 'Гобіт',
+          author: 'Дж. Р. Р. Толкін',
           description: null,
         },
       },
@@ -126,7 +126,7 @@ describe('AdminBooksService', () => {
     };
     expect(createArguments.data.translations.create).toHaveLength(1);
     expect(createArguments.data.translations.create[0]?.locale).toBe(
-      ContentLocale.en,
+      ContentLocale.uk,
     );
   });
 
@@ -176,7 +176,7 @@ describe('AdminBooksService', () => {
 
     const bookDetails = await adminBooksService.findOne(availableBook.id);
 
-    expect(bookDetails.translations.en.title).toBe('The Hobbit');
+    expect(bookDetails.translations.en?.title).toBe('The Hobbit');
     expect(bookDetails.translations.uk?.title).toBe('Гобіт');
   });
 
