@@ -98,26 +98,21 @@ export class BooksService {
         { author: { contains: searchQuery, mode: 'insensitive' } },
       ],
     };
-    if (locale === ContentLocale.en) {
-      return {
-        translations: {
-          some: { locale: ContentLocale.en, ...translationMatches },
-        },
-      };
-    }
+    const fallbackLocale =
+      locale === ContentLocale.en ? ContentLocale.uk : ContentLocale.en;
     return {
       OR: [
         {
           translations: {
-            some: { locale: ContentLocale.uk, ...translationMatches },
+            some: { locale, ...translationMatches },
           },
         },
         {
           AND: [
-            { translations: { none: { locale: ContentLocale.uk } } },
+            { translations: { none: { locale } } },
             {
               translations: {
-                some: { locale: ContentLocale.en, ...translationMatches },
+                some: { locale: fallbackLocale, ...translationMatches },
               },
             },
           ],

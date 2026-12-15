@@ -35,12 +35,12 @@ export class CreateBookTranslationsDto {
   @IsDefined()
   @ValidateNested()
   @Type(() => BookTranslationDto)
-  en!: BookTranslationDto;
+  uk!: BookTranslationDto;
 
   @IsOptional()
   @ValidateNested()
   @Type(() => BookTranslationDto)
-  uk?: BookTranslationDto;
+  en?: BookTranslationDto;
 }
 
 export class UpdateBookTranslationsDto {

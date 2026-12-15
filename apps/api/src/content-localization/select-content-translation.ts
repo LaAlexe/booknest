@@ -13,12 +13,9 @@ export function selectContentTranslation<
   const selectedTranslation =
     translations.find(
       (translation) => translation.locale === requestedLocale,
-    ) ??
-    translations.find((translation) => translation.locale === ContentLocale.en);
+    ) ?? translations[0];
   if (!selectedTranslation) {
-    throw new Error(
-      'Localized content is missing its required English fallback',
-    );
+    throw new Error('Localized content has no translations');
   }
   return selectedTranslation;
 }
@@ -27,6 +24,6 @@ export function requestedContentLocales(
   requestedLocale: ContentLocale,
 ): ContentLocale[] {
   return requestedLocale === ContentLocale.en
-    ? [ContentLocale.en]
+    ? [ContentLocale.en, ContentLocale.uk]
     : [ContentLocale.uk, ContentLocale.en];
 }

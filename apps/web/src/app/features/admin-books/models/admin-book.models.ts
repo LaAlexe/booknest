@@ -10,7 +10,7 @@ export interface AdminBook {
   genreId: string;
   genre: Genre;
   translations: {
-    en: AdminBookTranslation;
+    en?: AdminBookTranslation;
     uk?: AdminBookTranslation;
   };
   isArchived: boolean;
@@ -26,8 +26,8 @@ export interface AdminBookTranslation {
 
 export interface AdminBookInput {
   translations: {
-    en: AdminBookTranslation;
-    uk?: AdminBookTranslation;
+    en?: AdminBookTranslation;
+    uk: AdminBookTranslation;
   };
   coverUrl?: string | null;
   genreId: string;

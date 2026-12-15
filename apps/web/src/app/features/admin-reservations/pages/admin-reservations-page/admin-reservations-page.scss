@@ -1,7 +1,7 @@
+@use '../../../../shared/styles/select-arrow';
 @use '@angular/material' as mat;
 
 .heading,
-.filters,
 .pagination,
 .actions {
   align-items: center;
@@ -27,7 +27,9 @@ h1 {
 }
 
 .filters {
+  align-items: flex-end;
   background: #fff;
+  display: flex;
   flex-wrap: wrap;
   gap: 1rem;
   margin-bottom: 1.25rem;
@@ -46,6 +48,10 @@ select {
   border-radius: 0.35rem;
   min-width: 12rem;
   padding: 0.5rem;
+}
+
+select {
+  @include select-arrow.select-arrow;
 }
 
 button {

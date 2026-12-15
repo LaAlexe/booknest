@@ -1,14 +1,79 @@
 <form [formGroup]="bookForm" (ngSubmit)="submitBook()" novalidate>
   <div class="translation-cards" formGroupName="translations">
-    <section class="translation-card" formGroupName="en">
+    <section class="translation-card" formGroupName="uk">
       <header class="translation-card__header">
         <div>
-          <h2>{{ 'admin.books.form.englishSection' | translate }}</h2>
-          <p>{{ 'admin.books.form.englishFallback' | translate }}</p>
+          <h2>{{ 'admin.books.form.ukrainianSection' | translate }}</h2>
+          <p>{{ 'admin.books.form.ukrainianRequired' | translate }}</p>
         </div>
         <span class="translation-card__badge translation-card__badge--required">
           {{ 'common.required' | translate }}
         </span>
+      </header>
+
+      <div class="translation-fields">
+        <div class="form-field">
+          <label for="book-title-uk"
+            >{{ 'admin.books.form.title' | translate }}</label
+          >
+          <input
+            #titleInput
+            id="book-title-uk"
+            type="text"
+            formControlName="title"
+            maxlength="255"
+          />
+          @if
+          (shouldShowError(bookForm.controls.translations.controls.uk.controls.title))
+          {
+          <p class="field-error">
+            {{ 'admin.books.form.titleError' | translate }}
+          </p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="book-author-uk"
+            >{{ 'admin.books.form.author' | translate }}</label
+          >
+          <input
+            id="book-author-uk"
+            type="text"
+            formControlName="author"
+            maxlength="255"
+          />
+          @if
+          (shouldShowError(bookForm.controls.translations.controls.uk.controls.author))
+          {
+          <p class="field-error">
+            {{ 'admin.books.form.authorError' | translate }}
+          </p>
+          }
+        </div>
+
+        <div class="form-field form-field--full">
+          <label for="book-description-uk">
+            {{ 'admin.books.form.description' | translate }}
+            <span>({{ 'common.optional' | translate }})</span>
+          </label>
+          <textarea
+            id="book-description-uk"
+            formControlName="description"
+            rows="5"
+          ></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="translation-card" formGroupName="en">
+      <header class="translation-card__header">
+        <div>
+          <h2>{{ 'admin.books.form.englishSection' | translate }}</h2>
+          <p>{{ 'admin.books.form.englishOptional' | translate }}</p>
+        </div>
+        <span class="translation-card__badge"
+          >{{ 'common.optional' | translate }}</span
+        >
       </header>
 
       <div class="translation-fields">
@@ -22,13 +87,6 @@
             formControlName="title"
             maxlength="255"
           />
-          @if
-          (shouldShowError(bookForm.controls.translations.controls.en.controls.title))
-          {
-          <p class="field-error">
-            {{ 'admin.books.form.titleError' | translate }}
-          </p>
-          }
         </div>
 
         <div class="form-field">
@@ -41,13 +99,6 @@
             formControlName="author"
             maxlength="255"
           />
-          @if
-          (shouldShowError(bookForm.controls.translations.controls.en.controls.author))
-          {
-          <p class="field-error">
-            {{ 'admin.books.form.authorError' | translate }}
-          </p>
-          }
         </div>
 
         <div class="form-field form-field--full">
@@ -60,59 +111,9 @@
             formControlName="description"
             rows="5"
           ></textarea>
-        </div>
-      </div>
-    </section>
-
-    <section class="translation-card" formGroupName="uk">
-      <header class="translation-card__header">
-        <div>
-          <h2>{{ 'admin.books.form.ukrainianSection' | translate }}</h2>
-          <p>{{ 'admin.books.form.ukrainianOptional' | translate }}</p>
-        </div>
-        <span class="translation-card__badge"
-          >{{ 'common.optional' | translate }}</span
-        >
-      </header>
-
-      <div class="translation-fields">
-        <div class="form-field">
-          <label for="book-title-uk"
-            >{{ 'admin.books.form.titleUk' | translate }}</label
-          >
-          <input
-            id="book-title-uk"
-            type="text"
-            formControlName="title"
-            maxlength="255"
-          />
-        </div>
-
-        <div class="form-field">
-          <label for="book-author-uk"
-            >{{ 'admin.books.form.authorUk' | translate }}</label
-          >
-          <input
-            id="book-author-uk"
-            type="text"
-            formControlName="author"
-            maxlength="255"
-          />
-        </div>
-
-        <div class="form-field form-field--full">
-          <label for="book-description-uk">
-            {{ 'admin.books.form.descriptionUk' | translate }}
-            <span>({{ 'common.optional' | translate }})</span>
-          </label>
-          <textarea
-            id="book-description-uk"
-            formControlName="description"
-            rows="5"
-          ></textarea>
-          @if (shouldShowError(bookForm.controls.translations.controls.uk)) {
+          @if (shouldShowError(bookForm.controls.translations.controls.en)) {
           <p class="field-error">
-            {{ 'admin.books.form.ukrainianError' | translate }}
+            {{ 'admin.books.form.englishError' | translate }}
           </p>
           }
         </div>

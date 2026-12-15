@@ -16,7 +16,7 @@ export interface AdminBook {
   genreId: string;
   genre: { id: string; name: string; slug: string };
   translations: {
-    en: AdminBookTranslation;
+    en?: AdminBookTranslation;
     uk?: AdminBookTranslation;
   };
   isArchived: boolean;

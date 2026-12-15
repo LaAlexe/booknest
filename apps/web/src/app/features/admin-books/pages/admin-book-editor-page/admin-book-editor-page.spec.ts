@@ -105,14 +105,16 @@ describe('AdminBookEditorPage', () => {
     const navigateSpy = vi
       .spyOn(TestBed.inject(Router), 'navigate')
       .mockResolvedValue(true);
-    completeBookForm('New Book');
+    setInput('#book-title-uk', 'Нова книга');
+    setInput('#book-author-uk', 'Автор');
+    setInput('#book-genre', 'genre-1');
 
     submitForm();
 
     expect(createBookSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         translations: expect.objectContaining({
-          en: expect.objectContaining({ title: 'New Book' }),
+          uk: expect.objectContaining({ title: 'Нова книга' }),
         }),
         genreId: 'genre-1',
       }),
@@ -166,7 +168,7 @@ describe('AdminBookEditorPage', () => {
     expect(getEditorText()).toContain('Save book');
   });
 
-  it('selects a Google result without creating a book', async () => {
+  it('prefills and focuses the title without creating a book', async () => {
     await configureEditor(null);
     setInput('#external-book-query', 'Good Omens');
     submitExternalSearch();
@@ -183,8 +185,9 @@ describe('AdminBookEditorPage', () => {
 
     const titleInput = (
       editorFixture.nativeElement as HTMLElement
-    ).querySelector('#book-title');
+    ).querySelector('#book-title-uk');
     expect(titleInput).toBeInstanceOf(HTMLInputElement);
+    expect(document.activeElement).toBe(titleInput);
     expect((titleInput as HTMLInputElement).value).toBe('Good Omens');
     expect(createBookSpy).not.toHaveBeenCalled();
   });
