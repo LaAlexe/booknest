@@ -1,3 +1,5 @@
+@use '../../../../shared/styles/select-arrow';
+
 :host {
   display: block;
   max-width: 58rem;
@@ -117,6 +119,10 @@ select {
 textarea {
   min-height: 8rem;
   resize: vertical;
+}
+
+select {
+  @include select-arrow.select-arrow;
 }
 
 input:focus-visible,
