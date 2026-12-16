@@ -152,6 +152,8 @@
           id="book-cover"
           type="url"
           formControlName="coverUrl"
+          (input)="clearFile()"
+          [readOnly]="isSaving()"
           maxlength="2048"
         />
         @if (shouldShowError(bookForm.controls.coverUrl)) {
@@ -159,10 +161,61 @@
           {{ 'admin.books.form.coverUrlError' | translate }}
         </p>
         }
+        <label
+          class="cover-drop"
+          (dragover)="$event.preventDefault()"
+          (drop)="dropCover($event)"
+        >
+          <input
+            #coverPicker
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            [disabled]="isSaving()"
+            (change)="chooseCover(coverPicker)"
+          />
+          {{ 'admin.books.form.chooseCover' | translate }}
+          <span>{{ 'admin.books.form.coverHint' | translate }}</span>
+        </label>
+        @if (coverError(); as errorKey) {
+        <div class="cover-row">
+          <p role="alert" class="field-error">{{ errorKey | translate }}</p>
+          <button
+            type="button"
+            class="cover-action"
+            (click)="coverError.set(null)"
+          >
+            {{ 'common.cancel' | translate }}
+          </button>
+        </div>
+        } @if (coverPreview; as preview) {
+        <div class="cover-row">
+          <img
+            [src]="preview"
+            referrerpolicy="no-referrer"
+            [alt]="'admin.books.form.preview' | translate"
+          />
+          <div>
+            @if (coverFile(); as file) {
+            <p>{{ file.name }}</p>
+            }
+            <button
+              type="button"
+              class="cover-action"
+              [disabled]="isSaving()"
+              (click)="removeCover()"
+            >
+              {{ 'admin.books.form.removeCover' | translate }}
+            </button>
+          </div>
+        </div>
+        }
       </div>
     </div>
   </section>
 
+  @if (saveError(); as errorKey) {
+  <p class="field-error" role="alert">{{ errorKey | translate }}</p>
+  }
   <div class="form-actions">
     <a class="secondary-action" routerLink="/admin/books"
       >{{ 'common.cancel' | translate }}</a

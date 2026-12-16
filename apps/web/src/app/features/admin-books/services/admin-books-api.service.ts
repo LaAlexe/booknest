@@ -44,6 +44,16 @@ export class AdminBooksApiService {
     );
   }
 
+  uploadCover(bookId: string, coverFile: File): Observable<AdminBook> {
+    const formData = new FormData();
+    formData.append('file', coverFile);
+    return this.httpClient.post<AdminBook>(
+      `${this.baseUrl}/${bookId}/cover`,
+      formData,
+      { withCredentials: true },
+    );
+  }
+
   archiveBook(bookId: string): Observable<AdminBook> {
     return this.httpClient.post<AdminBook>(
       `${this.baseUrl}/${bookId}/archive`,

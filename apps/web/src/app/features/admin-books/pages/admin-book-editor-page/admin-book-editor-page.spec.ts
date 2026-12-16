@@ -53,6 +53,8 @@ describe('AdminBookEditorPage', () => {
   let updateBookSpy: ReturnType<typeof vi.fn>;
   let searchExternalBooksSpy: ReturnType<typeof vi.fn>;
 
+  const uploadCoverSpy = vi.fn();
+
   async function configureEditor(bookId: string | null): Promise<void> {
     createBookSpy = vi.fn(() => of(existingBook));
     updateBookSpy = vi.fn(() => of(existingBook));
@@ -84,6 +86,7 @@ describe('AdminBookEditorPage', () => {
           useValue: {
             getBook: vi.fn(() => of(existingBook)),
             createBook: createBookSpy,
+            uploadCover: uploadCoverSpy,
             updateBook: updateBookSpy,
             searchExternalBooks: searchExternalBooksSpy,
           },
@@ -119,6 +122,46 @@ describe('AdminBookEditorPage', () => {
         genreId: 'genre-1',
       }),
     );
+    expect(navigateSpy).toHaveBeenCalledWith(['/admin/books']);
+  });
+
+  it('retries a failed cover upload without creating a duplicate book', async () => {
+    await configureEditor(null);
+    const navigateSpy = vi
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockResolvedValue(true);
+    uploadCoverSpy
+      .mockReturnValueOnce(throwError(() => new Error('Upload failed')))
+      .mockReturnValueOnce(of(existingBook));
+    setInput('#book-title-uk', 'Гобіт');
+    setInput('#book-author-uk', 'Толкін');
+    setInput('#book-genre', 'genre-1');
+    const file = new File(['cover'], 'cover.png', { type: 'image/png' });
+    const editorElement: HTMLElement = editorFixture.nativeElement;
+    const picker = editorElement.querySelector('input[type=file]');
+    if (!(picker instanceof HTMLInputElement)) {
+      throw new Error('Missing cover file input');
+    }
+    Object.defineProperty(picker, 'files', { value: [file] });
+    picker.dispatchEvent(new Event('change'));
+    submitForm();
+    editorFixture.detectChanges();
+
+    expect(getEditorText()).toContain(
+      'The book was saved, but the cover upload failed',
+    );
+    expect(navigateSpy).not.toHaveBeenCalled();
+    expect(uploadCoverSpy).toHaveBeenCalledWith(existingBook.id, file);
+    expect(createBookSpy.mock.calls[0][0]).not.toHaveProperty('coverFile');
+
+    submitForm();
+    expect(createBookSpy).toHaveBeenCalledTimes(1);
+    expect(updateBookSpy).toHaveBeenCalledWith(
+      existingBook.id,
+      createBookSpy.mock.calls[0][0],
+    );
+    expect(updateBookSpy.mock.calls[0][1]).not.toHaveProperty('coverUrl');
+    expect(uploadCoverSpy).toHaveBeenCalledTimes(2);
     expect(navigateSpy).toHaveBeenCalledWith(['/admin/books']);
   });
 

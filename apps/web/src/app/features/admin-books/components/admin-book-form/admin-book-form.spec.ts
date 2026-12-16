@@ -148,46 +148,97 @@ describe('AdminBookForm', () => {
     expect(saveSpy).not.toHaveBeenCalled();
   });
 
-  it('preserves a stored cover when saving other book details', () => {
-    const saveSpy = vi.fn();
-    bookFormFixture.componentInstance.saveBook.subscribe(saveSpy);
-    const book: AdminBook = {
-      id: 'book-1',
-      title: 'The Hobbit',
-      author: 'J. R. R. Tolkien',
-      description: null,
-      coverUrl: '/api/v1/covers/books/book-1/cover.png',
-      status: 'AVAILABLE',
-      genreId: 'genre-1',
-      genre: { id: 'genre-1', name: 'Fantasy', slug: 'fantasy' },
-      translations: {
-        uk: {
-          title: 'The Hobbit',
-          author: 'J. R. R. Tolkien',
-          description: null,
+  it.each([false, true])(
+    'changes a stored cover only on explicit removal (remove: %s)',
+    (shouldRemove) => {
+      const saveSpy = vi.fn();
+      bookFormFixture.componentInstance.saveBook.subscribe(saveSpy);
+      const book: AdminBook = {
+        id: 'book-1',
+        title: 'The Hobbit',
+        author: 'J. R. R. Tolkien',
+        description: null,
+        coverUrl: '/api/v1/covers/books/book-1/cover.png',
+        status: 'AVAILABLE',
+        genreId: 'genre-1',
+        genre: { id: 'genre-1', name: 'Fantasy', slug: 'fantasy' },
+        translations: {
+          uk: {
+            title: 'The Hobbit',
+            author: 'J. R. R. Tolkien',
+            description: null,
+          },
         },
-      },
-      isArchived: false,
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: '2026-01-01T00:00:00.000Z',
-    };
-    bookFormFixture.componentRef.setInput('book', book);
+        isArchived: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      };
+      bookFormFixture.componentRef.setInput('book', book);
+      bookFormFixture.detectChanges();
+
+      expect(
+        getBookFormElement().querySelector('img')?.getAttribute('src'),
+      ).toBe(book.coverUrl);
+      if (shouldRemove) {
+        getBookFormElement()
+          .querySelector<HTMLButtonElement>('.cover-action')
+          ?.click();
+      }
+      setInput('#book-title-uk', 'The Hobbit, revised');
+      submitForm();
+
+      expect(saveSpy).toHaveBeenCalledExactlyOnceWith({
+        translations: {
+          uk: {
+            title: 'The Hobbit, revised',
+            author: book.author,
+            description: null,
+          },
+        },
+        ...(shouldRemove ? { coverUrl: null } : {}),
+        genreId: book.genreId,
+      });
+    },
+  );
+
+  it('previews a dropped cover and switches back to a URL', () => {
+    const file = new File(['cover'], 'cover.webp', { type: 'image/webp' });
+    setInput('#book-cover', 'https://example.com/old.png');
+    dropCover(file);
+    expect(getInputValue('#book-cover')).toBe('');
+    expect(getBookFormElement().querySelector('img')?.src).toMatch(/^blob:/);
+    expect(getBookFormElement().textContent).toContain(file.name);
+    setInput('#book-cover', 'https://example.com/new.png');
     bookFormFixture.detectChanges();
-
-    setInput('#book-title-uk', 'The Hobbit, revised');
-    submitForm();
-
-    expect(saveSpy).toHaveBeenCalledExactlyOnceWith({
-      translations: {
-        uk: {
-          title: 'The Hobbit, revised',
-          author: book.author,
-          description: null,
-        },
-      },
-      genreId: book.genreId,
-    });
+    expect(getBookFormElement().querySelector('img')?.src).toBe(
+      'https://example.com/new.png',
+    );
+    expect(getBookFormElement().textContent).not.toContain(file.name);
   });
+
+  it.each([
+    new File(['text'], 'cover.txt', { type: 'text/plain' }),
+    new File([new Uint8Array(5 * 1024 * 1024)], 'large.jpg', {
+      type: 'image/jpeg',
+    }),
+    new File([], 'empty.png', { type: 'image/png' }),
+  ])('rejects invalid cover $name', (file) => {
+    dropCover(file);
+    expect(
+      getBookFormElement().querySelector('[role=alert]')?.textContent,
+    ).toContain('Choose one non-empty');
+    expect(getBookFormElement().querySelector('img')).toBeNull();
+  });
+
+  function dropCover(file: File): void {
+    bookFormFixture.debugElement
+      .query(By.css('.cover-drop'))
+      .triggerEventHandler('drop', {
+        preventDefault: vi.fn(),
+        dataTransfer: { files: [file] },
+      });
+    bookFormFixture.detectChanges();
+  }
 
   it('uses empty form values for missing external description and cover', () => {
     bookFormFixture.componentRef.setInput('externalBookPrefill', {

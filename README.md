@@ -86,6 +86,8 @@ npm run start --workspace @booknest/web
 
 Open `http://localhost:4200`. The Angular development server automatically proxies relative `/api` requests to the NestJS API on port `3000`; no frontend API URL configuration or browser CORS setup is required for local development.
 
+Administrators can enter a cover URL or select or drop one JPG, PNG, or WebP file under 5 MB. Saving applies the cover change. If the upload fails after the book is saved, retry in the same form to update the existing book.
+
 Uploaded book covers are stored on disk in `apps/api/.booknest/covers` by default. Set `BOOK_COVERS_DIR` to an absolute path in the local `.env` file to store them elsewhere. Cover requests go through the same Angular proxy as other API requests.
 
 ### Create the initial administrator

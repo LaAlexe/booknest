@@ -20,6 +20,19 @@ describe('AdminBooksApiService', () => {
 
   afterEach(() => httpTestingController.verify());
 
+  it('uploads the cover as an authenticated multipart request', () => {
+    const file = new File(['cover'], 'cover.png', { type: 'image/png' });
+    adminBooksApiService.uploadCover('book-1', file).subscribe();
+    const upload = httpTestingController.expectOne(
+      '/api/v1/admin/books/book-1/cover',
+    );
+    expect(upload.request.method).toBe('POST');
+    expect(upload.request.withCredentials).toBe(true);
+    const body: unknown = upload.request.body;
+    expect(body instanceof FormData && body.get('file')).toBe(file);
+    upload.flush({});
+  });
+
   it('uses authenticated admin book endpoints', () => {
     adminBooksApiService.getBooks().subscribe();
     const listRequest = httpTestingController.expectOne(
