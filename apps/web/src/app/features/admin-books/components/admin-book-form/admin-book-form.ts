@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -22,7 +23,7 @@ import { trimmedRequiredValidator } from '../../../../shared/validators/trimmed-
 import { Genre } from '../../../catalog/models/catalog.models';
 import {
   AdminBook,
-  AdminBookInput,
+  AdminBookSubmission,
   AdminBookTranslation,
   ExternalBookSearchResult,
 } from '../../models/admin-book.models';
@@ -57,7 +58,13 @@ export class AdminBookForm {
   readonly genres = input.required<Genre[]>();
   readonly isSaving = input(false);
   readonly externalBookPrefill = input<ExternalBookSearchResult | null>(null);
-  readonly saveBook = output<AdminBookInput>();
+  readonly saveError = input<string | null>(null);
+  readonly saveBook = output<AdminBookSubmission>();
+
+  protected readonly coverFile = signal<File | null>(null);
+  protected readonly coverError = signal<string | null>(null);
+  private readonly filePreview = signal<string | null>(null);
+  private readonly isStoredCoverRemoved = signal(false);
 
   protected readonly hasAttemptedSubmission = signal(false);
   protected readonly bookForm = this.formBuilder.nonNullable.group({
@@ -80,6 +87,7 @@ export class AdminBookForm {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.clearFile());
     effect(() => {
       const existingBook = this.book();
       if (existingBook) {
@@ -97,9 +105,85 @@ export class AdminBookForm {
     this.titleInput().nativeElement.focus();
   }
 
+  protected get coverPreview(): string | null {
+    const coverUrl = this.bookForm.controls.coverUrl;
+    if (coverUrl.value) {
+      return coverUrl.valid ? coverUrl.value : null;
+    }
+    const book = this.book();
+    return (
+      this.filePreview() ??
+      (this.hasStoredCover(book) && !this.isStoredCoverRemoved()
+        ? (book?.coverUrl ?? null)
+        : null)
+    );
+  }
+
+  protected chooseCover(fileInput: HTMLInputElement): void {
+    this.selectCover(fileInput.files);
+    fileInput.value = '';
+  }
+
+  protected dropCover(event: DragEvent): void {
+    event.preventDefault();
+    this.selectCover(event.dataTransfer?.files);
+  }
+
+  private selectCover(files?: FileList | null): void {
+    const file = files?.[0];
+    if (!file || this.isSaving()) {
+      return;
+    }
+    if (
+      files.length !== 1 ||
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      !file.size ||
+      file.size >= 5 * 1024 * 1024
+    ) {
+      this.coverError.set('admin.books.form.invalidFile');
+      return;
+    }
+    this.clearFile();
+    this.bookForm.controls.coverUrl.setValue('');
+    this.coverFile.set(file);
+    this.filePreview.set(URL.createObjectURL(file));
+  }
+
+  protected clearFile(): void {
+    const preview = this.filePreview();
+    if (preview) {
+      URL.revokeObjectURL(preview);
+    }
+    this.filePreview.set(null);
+    this.coverFile.set(null);
+    this.coverError.set(null);
+  }
+
+  protected removeCover(): void {
+    this.clearFile();
+    this.isStoredCoverRemoved.set(true);
+    this.bookForm.controls.coverUrl.setValue('');
+  }
+
+  private coverChanges(): Pick<AdminBookSubmission, 'coverFile' | 'coverUrl'> {
+    const file = this.coverFile();
+    if (file) {
+      return { coverFile: file };
+    }
+    const coverUrl = this.bookForm.controls.coverUrl.value.trim();
+    if (
+      !coverUrl &&
+      this.hasStoredCover(this.book()) &&
+      !this.isStoredCoverRemoved()
+    ) {
+      return {};
+    }
+    return { coverUrl: coverUrl || null };
+  }
+
   protected submitBook(): void {
     this.hasAttemptedSubmission.set(true);
-    if (this.bookForm.invalid || this.isSaving()) {
+    if (this.bookForm.invalid || this.isSaving() || this.coverError()) {
       this.bookForm.markAllAsTouched();
       return;
     }
@@ -107,7 +191,6 @@ export class AdminBookForm {
     const englishTranslation = this.normalizeTranslation(
       formValue.translations.en,
     );
-    const coverUrl = formValue.coverUrl.trim();
     this.saveBook.emit({
       translations: {
         uk: this.normalizeTranslation(formValue.translations.uk),
@@ -115,9 +198,7 @@ export class AdminBookForm {
           ? { en: englishTranslation }
           : {}),
       },
-      ...(coverUrl || !this.hasStoredCover(this.book())
-        ? { coverUrl: coverUrl || null }
-        : {}),
+      ...this.coverChanges(),
       genreId: formValue.genreId,
     });
   }
@@ -163,6 +244,7 @@ export class AdminBookForm {
   private populateFormFromExternalBook(
     externalBook: ExternalBookSearchResult,
   ): void {
+    this.clearFile();
     this.bookForm.patchValue({
       translations: {
         uk: {

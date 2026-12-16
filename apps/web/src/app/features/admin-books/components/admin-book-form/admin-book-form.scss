@@ -139,6 +139,59 @@ textarea:focus-visible {
   margin: 0;
 }
 
+.cover-drop {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem;
+  border: 1px dashed #7b9b8e;
+  border-radius: 0.5rem;
+  background: #f2f8f5;
+  color: #17634e;
+  text-align: center;
+}
+
+.cover-drop:hover,
+.cover-drop:focus-within {
+  outline: 2px solid #28705c;
+}
+
+.cover-drop input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.cover-drop span {
+  font-size: 0.875rem;
+}
+
+.cover-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.cover-row img {
+  width: 5rem;
+  height: 7rem;
+  object-fit: contain;
+}
+
+.cover-action {
+  background: transparent;
+  border: 0;
+  color: #873e30;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+}
+
 .form-actions {
   align-items: center;
   border-top: 1px solid #dfe4df;

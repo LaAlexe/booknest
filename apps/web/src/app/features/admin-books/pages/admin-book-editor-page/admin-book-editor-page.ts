@@ -9,7 +9,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { finalize, forkJoin, Observable, of } from 'rxjs';
+import { concatMap, finalize, forkJoin, Observable, of } from 'rxjs';
 import { AdminNavigation } from '../../../../shared/components/admin-navigation/admin-navigation';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Genre } from '../../../catalog/models/catalog.models';
@@ -18,7 +18,7 @@ import { LanguageService } from '../../../../shared/services/language.service';
 import { AdminBookForm } from '../../components/admin-book-form/admin-book-form';
 import {
   AdminBook,
-  AdminBookInput,
+  AdminBookSubmission,
   ExternalBookSearchResult,
 } from '../../models/admin-book.models';
 import { AdminBooksApiService } from '../../services/admin-books-api.service';
@@ -44,14 +44,14 @@ export class AdminBookEditorPage implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageService = inject(LanguageService);
-  private readonly bookId = this.activatedRoute.snapshot.paramMap.get('bookId');
+  private bookId = this.activatedRoute.snapshot.paramMap.get('bookId');
 
   protected readonly book = signal<AdminBook | null>(null);
   protected readonly genres = signal<Genre[]>([]);
   protected readonly isLoading = signal(true);
   protected readonly hasLoadError = signal(false);
   protected readonly isSaving = signal(false);
-  protected readonly hasSaveError = signal(false);
+  protected readonly saveError = signal<string | null>(null);
   protected readonly isEditing = this.bookId !== null;
   protected readonly externalSearchControl = new FormControl('', {
     nonNullable: true,
@@ -91,23 +91,33 @@ export class AdminBookEditorPage implements OnInit {
       });
   }
 
-  protected saveBook(bookInput: AdminBookInput): void {
+  protected saveBook({ coverFile, ...bookInput }: AdminBookSubmission): void {
     if (this.isSaving()) {
       return;
     }
     this.isSaving.set(true);
-    this.hasSaveError.set(false);
+    this.saveError.set(null);
+    let errorMessage = 'admin.books.saveError';
     const saveRequest = this.bookId
       ? this.adminBooksApiService.updateBook(this.bookId, bookInput)
       : this.adminBooksApiService.createBook(bookInput);
     saveRequest
       .pipe(
+        concatMap((savedBook) => {
+          if (!coverFile) {
+            return of(savedBook);
+          }
+          // A retry after a failed upload must update the already saved book.
+          this.bookId = savedBook.id;
+          errorMessage = 'admin.books.coverUploadError';
+          return this.adminBooksApiService.uploadCover(savedBook.id, coverFile);
+        }),
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isSaving.set(false)),
       )
       .subscribe({
         next: () => void this.router.navigate(['/admin/books']),
-        error: () => this.hasSaveError.set(true),
+        error: () => this.saveError.set(errorMessage),
       });
   }
 

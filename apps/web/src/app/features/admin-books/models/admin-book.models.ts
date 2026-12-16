@@ -33,6 +33,10 @@ export interface AdminBookInput {
   genreId: string;
 }
 
+export interface AdminBookSubmission extends AdminBookInput {
+  readonly coverFile?: File;
+}
+
 export interface ExternalBookSearchResult {
   externalId: string;
   title: string;
